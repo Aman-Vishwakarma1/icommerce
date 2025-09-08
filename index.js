@@ -3,6 +3,7 @@ const dotenv = require("dotenv");
 const chalk = require("chalk");
 const cookieParser = require("cookie-parser");
 const cors = require("cors");
+const expressRateLimit = require("express-rate-limit");
 
 const { errorHandler } = require("./middleware/errorHandler");
 const customError = require("./utility/customError");
@@ -13,6 +14,14 @@ dotenv.config();
 const PORT = process.env.PORT || 3000;
 connectDb();
 
+app.use(
+  "/",
+  expressRateLimit({
+    max: 500,
+    windowMs: 60 * 60 * 1000,
+    message: "Too Many Request, try after 1 hour !",
+  })
+);
 app.use(cors());
 app.use(cookieParser());
 app.use(express.json());
